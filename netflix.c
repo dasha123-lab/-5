@@ -6,7 +6,7 @@
 void init_db(DB *db) {
     db->count = 0;
     db->capacity = 2;
-    db->items = (Movie*) malloc(db->capacity * sizeof(Movie));
+    db->items = malloc(db->capacity * sizeof(Movie));
 }
 
 void free_db(DB *db) {
@@ -16,7 +16,7 @@ void free_db(DB *db) {
 void add_movie(DB *db) {
     if (db->count == db->capacity) {
         db->capacity = db->capacity * 2;
-        db->items = (Movie*) realloc(db->items, db->capacity * sizeof(Movie));
+        db->items = realloc(db->items, db->capacity * sizeof(Movie));
     }
 
     Movie m;
@@ -111,7 +111,7 @@ void load_from_file(DB *db, char *filename) {
     while (fscanf(f, "%[^|]|%[^|]|%f\n", m.title, m.genre, &m.rating) == 3) {
         if (db->count == db->capacity) {
             db->capacity *= 2;
-            db->items = (Movie*) realloc(db->items, db->capacity * sizeof(Movie));
+            db->items = realloc(db->items, db->capacity * sizeof(Movie));
         }
         db->items[db->count] = m;
         db->count++;
