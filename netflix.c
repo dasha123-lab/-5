@@ -4,72 +4,95 @@
 #include "netflix.h"
 
 void init_db(DB *db) {
-    db->count = 0;
-    db->capacity = 2;
-    db->items = malloc(db->capacity * sizeof(Movie));
+    db->head = NULL;
 }
 
 void free_db(DB *db) {
-    free(db->items);
+    Node *current = db->head;
+    while (current != NULL) {
+        Node *next = current->next;
+        free(current);
+        current = next;
+    }
+    db->head = NULL;
 }
 
 void add_movie(DB *db) {
-    if (db->count == db->capacity) {
-        db->capacity = db->capacity * 2;
-        db->items = realloc(db->items, db->capacity * sizeof(Movie));
+    Node *new_node = (Node*) malloc(sizeof(Node));
+    if (new_node == NULL) {
+        printf("Ошибка памяти!\n");
+        return;
     }
 
-    Movie m;
-    printf("Введите название: "); scanf(" %[^\n]", m.title);
-    printf("Введите жанр: "); scanf(" %[^\n]", m.genre);
-    printf("Введите рейтинг: "); scanf("%f", &m.rating);
+    printf("Введите название: "); scanf(" %[^\n]", new_node->data.title);
+    printf("Введите жанр: "); scanf(" %[^\n]", new_node->data.genre);
+    printf("Введите рейтинг: "); scanf("%f", &new_node->data.rating);
+    new_node->next = NULL;
 
-    db->items[db->count] = m;
-    db->count++;
+    if (db->head == NULL) {
+        db->head = new_node;
+    } else {
+        Node *current = db->head;
+        while (current->next != NULL) {
+            current = current->next;
+        }
+        current->next = new_node;
+    }
     printf("Фильм добавлен!\n");
 }
 
 void print_movies(DB *db) {
-    if (db->count == 0) {
+    if (db->head == NULL) {
         printf("База пуста.\n");
         return;
     }
+
     printf("\nНазвание\t\tЖанр\t\tРейтинг\n");
-    for (int i = 0; i < db->count; i++) {
-        printf("%s\t\t%s\t\t%.1f\n", db->items[i].title, db->items[i].genre, db->items[i].rating);
+    Node *current = db->head;
+    while (current != NULL) {
+        printf("%s\t\t%s\t\t%.1f\n", current->data.title, current->data.genre, current->data.rating);
+        current = current->next;
     }
 }
 
 void edit_movie(DB *db) {
     char name[MAX_STR];
-    printf("Введите название фильма для редактирования: "); scanf(" %[^\n]", name);
-    
-    for (int i = 0; i < db->count; i++) {
-        if (strcmp(db->items[i].title, name) == 0) {
-            printf("Введите новое название: "); scanf(" %[^\n]", db->items[i].title);
-            printf("Введите новый жанр: "); scanf(" %[^\n]", db->items[i].genre);
-            printf("Введите новый рейтинг: "); scanf("%f", &db->items[i].rating);
+    printf("Введите название для редактирования: "); scanf(" %[^\n]", name);
+
+    Node *current = db->head;
+    while (current != NULL) {
+        if (strcmp(current->data.title, name) == 0) {
+            printf("Введите новое название: "); scanf(" %[^\n]", current->data.title);
+            printf("Введите новый жанр: "); scanf(" %[^\n]", current->data.genre);
+            printf("Введите новый рейтинг: "); scanf("%f", &current->data.rating);
             printf("Обновлено!\n");
             return;
         }
+        current = current->next;
     }
     printf("Фильм не найден.\n");
 }
 
 void delete_movie(DB *db) {
     char name[MAX_STR];
-    printf("Введите название фильма для удаления: "); scanf(" %[^\n]", name);
-    
-    for (int i = 0; i < db->count; i++) {
-        if (strcmp(db->items[i].title, name) == 0) {
-            // Сдвигаем все элементы влево
-            for (int j = i; j < db->count - 1; j++) {
-                db->items[j] = db->items[j + 1];
+    printf("Введите название для удаления: "); scanf(" %[^\n]", name);
+
+    Node *current = db->head;
+    Node *prev = NULL;
+
+    while (current != NULL) {
+        if (strcmp(current->data.title, name) == 0) {
+            if (prev == NULL) {
+                db->head = current->next;
+            } else {
+                prev->next = current->next;
             }
-            db->count--;
+            free(current);
             printf("Удалено!\n");
             return;
         }
+        prev = current;
+        current = current->next;
     }
     printf("Фильм не найден.\n");
 }
@@ -84,22 +107,26 @@ void search_movies(DB *db) {
 
     if (choice == 1) {
         printf("Введите название: "); scanf(" %[^\n]", query);
-        for (int i = 0; i < db->count; i++) {
-            if (strstr(db->items[i].title, query) != NULL) { // Поиск подстроки
-                printf("%s | %s | %.1f\n", db->items[i].title, db->items[i].genre, db->items[i].rating);
+        Node *current = db->head;
+        while (current != NULL) {
+            if (strstr(current->data.title, query) != NULL) {
+                printf("%s | %s | %.1f\n", current->data.title, current->data.genre, current->data.rating);
                 found = 1;
             }
+            current = current->next;
         }
     } else if (choice == 2) {
         printf("Введите жанр: "); scanf(" %[^\n]", query);
-        for (int i = 0; i < db->count; i++) {
-            if (strcmp(db->items[i].genre, query) == 0) { // Точное совпадение
-                printf("%s | %s | %.1f\n", db->items[i].title, db->items[i].genre, db->items[i].rating);
+        Node *current = db->head;
+        while (current != NULL) {
+            if (strcmp(current->data.genre, query) == 0) {
+                printf("%s | %s | %.1f\n", current->data.title, current->data.genre, current->data.rating);
                 found = 1;
             }
+            current = current->next;
         }
     }
-    
+
     if (!found) printf("Ничего не найдено.\n");
 }
 
@@ -107,22 +134,44 @@ void load_from_file(DB *db, char *filename) {
     FILE *f = fopen(filename, "r");
     if (f == NULL) return;
 
-    Movie m;
-    while (fscanf(f, "%[^|]|%[^|]|%f\n", m.title, m.genre, &m.rating) == 3) {
-        if (db->count == db->capacity) {
-            db->capacity *= 2;
-            db->items = realloc(db->items, db->capacity * sizeof(Movie));
+    char line[256];
+    while (fgets(line, sizeof(line), f)) {
+        Node *new_node = (Node*) malloc(sizeof(Node));
+        if (new_node == NULL) break;
+
+        char *token = strtok(line, "|");
+        if (token == NULL) { free(new_node); continue; }
+        strncpy(new_node->data.title, token, MAX_STR - 1);
+        new_node->data.title[MAX_STR - 1] = '\0';
+
+        token = strtok(NULL, "|");
+        if (token == NULL) { free(new_node); continue; }
+        strncpy(new_node->data.genre, token, MAX_STR - 1);
+        new_node->data.genre[MAX_STR - 1] = '\0';
+
+        token = strtok(NULL, "|\n");
+        if (token == NULL) { free(new_node); continue; }
+        new_node->data.rating = atof(token);
+
+        new_node->next = NULL;
+
+        if (db->head == NULL) {
+            db->head = new_node;
+        } else {
+            Node *current = db->head;
+            while (current->next != NULL) current = current->next;
+            current->next = new_node;
         }
-        db->items[db->count] = m;
-        db->count++;
     }
     fclose(f);
 }
 
 void save_to_file(DB *db, char *filename) {
     FILE *f = fopen(filename, "w");
-    for (int i = 0; i < db->count; i++) {
-        fprintf(f, "%s|%s|%.1f\n", db->items[i].title, db->items[i].genre, db->items[i].rating);
+    Node *current = db->head;
+    while (current != NULL) {
+        fprintf(f, "%s|%s|%.1f\n", current->data.title, current->data.genre, current->data.rating);
+        current = current->next;
     }
     fclose(f);
 }
