@@ -9,10 +9,13 @@ typedef struct {
     float rating;
 } Movie;
 
+typedef struct Node {
+    Movie data;
+    struct Node *next;
+} Node;
+
 typedef struct {
-    Movie *items;
-    int count;
-    int capacity;
+    Node *head;
 } DB;
 
 void init_db(DB *db);
