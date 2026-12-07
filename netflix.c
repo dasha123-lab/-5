@@ -18,7 +18,7 @@ void free_db(DB *db) {
 }
 
 void add_movie(DB *db) {
-    Node *new_node = (Node*) malloc(sizeof(Node));
+    Node *new_node = malloc(sizeof(Node));
     if (new_node == NULL) {
         printf("Ошибка памяти!\n");
         return;
@@ -136,7 +136,7 @@ void load_from_file(DB *db, char *filename) {
 
     char line[256];
     while (fgets(line, sizeof(line), f)) {
-        Node *new_node = (Node*) malloc(sizeof(Node));
+        Node *new_node = malloc(sizeof(Node));
         if (new_node == NULL) break;
 
         char *token = strtok(line, "|");
